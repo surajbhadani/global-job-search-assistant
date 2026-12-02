@@ -1,88 +1,28 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <title>Global Job Search</title>
-  <link rel="stylesheet" href="/styles.css">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101827">
+  <title>Global Job Search</title><link rel="stylesheet" href="/styles.css">
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script defer src="https://unpkg.com/mammoth@1.9.0/mammoth.browser.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
-<body>
-  <main class="shell">
-    <header class="hero">
-      <p class="eyebrow">GLOBAL JOB SEARCH</p>
-      <h1>Find your next role.</h1>
-      <p class="intro">Find relevant openings from public job feeds. Review every listing and apply directly on the employer’s site.</p>
-    </header>
-
-    <section class="panel" aria-labelledby="search-title">
-      <h2 id="search-title">How would you like to search?</h2>
-      <form id="search-form">
-        <fieldset class="mode-picker">
-          <legend>Choose a search method</legend>
-          <label class="mode-option"><input type="radio" name="search-mode" value="resume" checked> Search with my resume</label>
-          <label class="mode-option"><input type="radio" name="search-mode" value="manual"> Search manually</label>
-        </fieldset>
-
-        <section id="resume-mode" class="mode-panel" aria-labelledby="resume-title">
-          <h3 id="resume-title">Find jobs that match your experience</h3>
-          <p>Upload a resume and we’ll detect likely job titles and skills, then search the feeds for matching openings. You can review the detected terms after results load. The file is processed in your browser and is not uploaded.</p>
-          <label for="resume-search-file">Resume (PDF, DOCX, or TXT)
-            <input id="resume-search-file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
-          </label>
-          <p id="resume-search-status" class="field-hint" role="status">Choose a resume, then select Search jobs.</p>
-        </section>
-
-        <section id="manual-mode" class="mode-panel" aria-labelledby="manual-title" hidden>
-          <h3 id="manual-title">Set your search terms</h3>
-          <div class="fields">
-            <label class="role-field">Job roles <span class="required">*</span>
-              <div class="role-entry">
-                <input id="role-input" placeholder="Type a role and press Enter (e.g. SRE)" maxlength="80" aria-describedby="role-hint">
-                <button id="add-role" class="secondary-button" type="button">Add role</button>
-              </div>
-              <div id="role-chips" class="role-chips" aria-label="Selected job roles"></div>
-              <span id="role-hint" class="field-hint">Add up to 10 roles. Results can match any selected role.</span>
-            </label>
-            <label>Keywords or skills
-              <input id="keywords" name="keywords" placeholder="e.g. Kubernetes, AWS, Python" maxlength="160">
-            </label>
-          </div>
-        </section>
-
-        <div class="fields shared-fields">
-          <label>Country or location
-            <input id="location" name="location" placeholder="e.g. India, London, Worldwide" maxlength="80">
-          </label>
-          <label>Posted within
-            <select id="days" name="days">
-              <option value="1">24 hours</option><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option><option value="90">90 days</option>
-            </select>
-          </label>
-        </div>
-        <button id="submit-button" type="submit">Search jobs from resume</button>
-      </form>
-      <p class="hint">Feeds: Arbeitnow, Remotive (remote), Himalayas (remote), and optional Adzuna. Coverage varies by provider. Add Adzuna API credentials to enable its country-specific listings.</p>
-    </section>
-
-    <section class="results" aria-live="polite" aria-labelledby="results-title">
-      <div class="results-heading"><div><h2 id="results-title">Job results</h2><p id="status">Choose a search method to begin.</p></div><span id="count" class="count" hidden></span></div>
-      <div id="feed-errors" class="feed-errors" hidden></div>
-      <div id="detected-terms" class="detected-terms" hidden></div>
-      <section id="bulk-panel" class="bulk-panel" aria-labelledby="bulk-title" hidden>
-        <div class="bulk-copy"><h3 id="bulk-title">Prepare applications</h3><p>Select jobs, choose your resume, then open application pages one at a time. Review and submit each application yourself; your resume stays in this browser.</p></div>
-        <label class="resume-label">Resume file for applications
-          <input id="resume-file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
-        </label>
-        <div class="bulk-actions"><span id="selection-count">0 jobs selected</span><button id="open-next" type="button" disabled>Open next application</button><button id="download-checklist" class="secondary-button" type="button" disabled>Download checklist</button></div>
-        <p id="resume-status" class="field-hint">A resume file is not uploaded or attached automatically. Attach it on each employer’s application page.</p>
-      </section>
-      <div id="job-list" class="job-list"></div>
-    </section>
-    <footer>Job data is provided by third-party feeds and may be incomplete or out of date. Always verify listings and use official employer contact details.</footer>
-  </main>
-  <script src="/app.js" defer></script>
-</body>
-</html>
+<body><main class="shell">
+  <header class="hero"><p class="eyebrow">GLOBAL JOB SEARCH</p><h1>Find your next role.</h1><p class="intro">Search public job feeds and official company career boards. Review every listing and apply directly on the employer’s site.</p></header>
+  <section class="panel"><h2>How would you like to search?</h2>
+    <form id="search-form">
+      <fieldset class="mode-picker"><legend>Search method</legend><label class="mode-option"><input type="radio" name="search-mode" value="resume" checked> With my resume</label><label class="mode-option"><input type="radio" name="search-mode" value="manual"> Manual search</label></fieldset>
+      <section id="resume-mode" class="mode-panel"><h3>Search jobs matching your experience</h3><p>Text is analyzed in your browser and never uploaded. Select your resume and search to find matching titles and skills.</p><label>Resume (PDF, DOCX, TXT)<input id="resume-search-file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></label><p id="resume-search-status" class="field-hint" role="status">Choose a resume, then search.</p></section>
+      <section id="manual-mode" class="mode-panel" hidden><h3>Manual search terms</h3><div class="fields"><label>Job roles<div class="role-entry"><input id="role-input" placeholder="Type a role and press Enter" maxlength="80"><button id="add-role" class="secondary-button" type="button">Add role</button></div><div id="role-chips" class="role-chips"></div></label><label>Skills / keywords<input id="keywords" placeholder="e.g. Kubernetes, AWS" maxlength="300"></label></div></section>
+      <div class="fields"><label>Country/location<input id="location" placeholder="India, London, Worldwide"></label><label>Posted within<select id="days"><option value="1">24 hours</option><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option><option value="90">90 days</option></select></label>
+        <label>Minimum salary (source currency)<input id="minimum-salary" type="number" min="0" placeholder="No minimum"></label><label>Seniority / level<input id="seniority" placeholder="e.g. senior, entry level"></label><label>Workplace<select id="workplace"><option value="">Any workplace</option><option value="remote">Remote</option><option value="onsite">On-site / hybrid</option></select></label></div>
+      <label class="check-option"><input id="usa-jobs" type="checkbox"> Include USA federal jobs (requires configured API key)</label>
+      <button id="submit-button" type="submit">Search jobs from resume</button>
+    </form>
+    <p class="hint">Feeds include Arbeitnow, Remotive and Himalayas. Add company ATS boards below. USAJOBS requires a free API key.</p>
+  </section>
+  <details class="panel config-panel"><summary>Company career boards</summary><p>Add official public job-board identifiers for companies using Greenhouse, Lever, Ashby, or SmartRecruiters. This app calls their published board feeds; it does not crawl career pages.</p><div class="company-entry"><label>ATS provider<select id="company-provider"><option value="greenhouse">Greenhouse</option><option value="lever">Lever</option><option value="ashby">Ashby</option><option value="smartrecruiters">SmartRecruiters</option></select></label><label>Board slug / company identifier<input id="company-slug" placeholder="e.g. company-board-slug"></label><label>Display name (optional)<input id="company-name" placeholder="Company name"></label><button id="add-company" type="button">Add board</button></div><ul id="company-list"></ul></details>
+  <section class="panel tools-panel"><h2>Saved searches and alerts</h2><button id="save-search" class="secondary-button" type="button">Save current search</button><label class="check-option"><input id="alerts-enabled" type="checkbox"> Enable browser alerts for new matches (while this page is open)</label><label>Check for new jobs every<select id="refresh-minutes"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="60">60 minutes</option></select></label><ul id="saved-searches"></ul><p class="field-hint">Saved searches and application statuses are stored only in this browser. Alerts require browser permission and this page to remain open.</p></section>
+  <section class="linkedin panel"><h2>LinkedIn search</h2><p>LinkedIn does not provide a general public API for searching all member-facing job listings. Open its official job search in a new tab; this app does not connect to or scrape LinkedIn.</p><button id="linkedin-search" class="secondary-button" type="button">Search LinkedIn Jobs ↗</button></section>
+  <section class="results" aria-live="polite"><div class="results-heading"><div><h2>Job results</h2><p id="status">Choose a search method to begin.</p></div><span id="count" class="count" hidden></span></div><div id="feed-errors" class="feed-errors" hidden></div><div id="detected-terms" class="detected-terms" hidden></div><section id="bulk-panel" class="bulk-panel" hidden><h3>Application tracker</h3><p>Mark progress and keep a local checklist. Apply on employer sites yourself.</p><ul id="tracker-list"></ul></section><div id="job-list" class="job-list"></div></section>
+  <footer>Job feeds can be incomplete. Verify postings with the employer before sharing personal information or applying.</footer>
+</main><script src="/app.js" defer></script></body></html>
