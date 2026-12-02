@@ -15,10 +15,14 @@ function clean(value, maxLength = 100) {
   return String(value ?? '').trim().slice(0, maxLength);
 }
 
-function textOf(job) {
-  return [job.title, job.company, job.location, job.description, ...(job.tags ?? [])]
-    .join(' ')
-    .toLowerCase();
+function normalizeText(value) {
+  return String(value ?? '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function searchableText(job) {
+  return normalizeText([job.title, job.company, job.location, job.description, ...(job.tags ?? [])].join(' '));
 }
 
 function normalizeArbeitnow(job) {
@@ -81,30 +85,77 @@ async function loadFeeds(role) {
   return value;
 }
 
+const ROLE_ALIASES = {
+  sre: ['site reliability engineer', 'site reliability engineering'],
+  devops: ['dev ops', 'development operations'],
+  'software engineer': ['software developer', 'software engineering'],
+  'frontend engineer': ['front end engineer', 'frontend developer', 'front end developer'],
+  'backend engineer': ['back end engineer', 'backend developer', 'back end developer'],
+  'data scientist': ['data science'],
+  'machine learning engineer': ['ml engineer', 'machine learning']
+};
+
+function matchesRole(job, role) {
+  const query = normalizeText(role);
+  const title = normalizeText(job.title);
+  const body = searchableText(job);
+  if (!query) return true;
+  if (title.includes(query)) return true;
+
+  const aliases = ROLE_ALIASES[query] || [];
+  if (aliases.some(alias => title.includes(normalizeText(alias)))) return true;
+
+  const words = query.split(' ').filter(word => word.length > 1);
+  if (words.length && words.every(word => title.includes(word))) return true;
+  // Allow abbreviated roles (for example SRE) when the feed uses the expanded phrase.
+  return aliases.some(alias => body.includes(normalizeText(alias)));
+}
+
+function matchesLocation(job, location) {
+  const query = normalizeText(location);
+  if (!query || ['worldwide', 'anywhere', 'global'].includes(query)) return true;
+  const actual = normalizeText(job.location);
+  if (actual.includes(query)) return true;
+
+  const regionalAliases = {
+    india: ['bengaluru', 'bangalore', 'mumbai', 'hyderabad', 'pune', 'delhi', 'gurugram', 'gurgaon', 'chennai', 'noida', 'kolkata'],
+    'united states': ['usa', 'us', 'new york', 'san francisco', 'seattle', 'austin', 'remote us'],
+    'united kingdom': ['uk', 'london', 'manchester', 'edinburgh', 'remote uk']
+  };
+  const aliases = regionalAliases[query] || [];
+  return aliases.some(alias => actual.includes(normalizeText(alias)));
+}
+
 app.get('/api/jobs', async (req, res) => {
   const role = clean(req.query.role, 80);
-  const location = clean(req.query.location, 80).toLowerCase();
-  const keywords = clean(req.query.keywords, 160).toLowerCase();
+  const location = clean(req.query.location, 80);
+  const keywords = clean(req.query.keywords, 160)
+    .split(/[;,]+/).map(normalizeText).filter(Boolean);
   const days = Math.min(90, Math.max(1, Number.parseInt(req.query.days, 10) || 14));
   if (!role) return res.status(400).json({ error: 'Please enter a job role.' });
 
   try {
     const { feeds, errors } = await loadFeeds(role);
-    const terms = [role, ...keywords.split(/[\s,]+/).filter(Boolean)];
+    const allJobs = feeds.flatMap(feed => feed.jobs);
     const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
-    const jobs = feeds.flatMap(feed => feed.jobs)
-      .filter(job => job.url && terms.every(term => textOf(job).includes(term)))
-      .filter(job => !location || job.location.toLowerCase().includes(location))
-      .filter(job => {
-        if (!job.postedAt) return true;
-        const timestamp = Date.parse(job.postedAt);
-        return Number.isNaN(timestamp) || timestamp >= cutoff;
-      })
+    const roleMatches = allJobs.filter(job => job.url && matchesRole(job, role));
+    const locationMatches = roleMatches.filter(job => matchesLocation(job, location));
+    // Treat comma/semicolon-separated skills as alternatives; requiring every skill was too restrictive.
+    const keywordMatches = locationMatches.filter(job => !keywords.length || keywords.some(keyword => searchableText(job).includes(keyword)));
+    const recentMatches = keywordMatches.filter(job => {
+      if (!job.postedAt) return true;
+      const timestamp = Date.parse(job.postedAt);
+      return Number.isNaN(timestamp) || timestamp >= cutoff;
+    });
+    const jobs = recentMatches
       .sort((a, b) => Date.parse(b.postedAt || 0) - Date.parse(a.postedAt || 0))
       .filter((job, index, all) => all.findIndex(other => other.url === job.url) === index)
       .slice(0, MAX_RESULTS);
 
-    res.json({ jobs, errors, sources: feeds.map(feed => feed.source), fetchedAt: new Date().toISOString() });
+    res.json({
+      jobs, errors, sources: feeds.map(feed => feed.source), fetchedAt: new Date().toISOString(),
+      counts: { fetched: allJobs.length, role: roleMatches.length, location: locationMatches.length, keywords: keywordMatches.length, recent: recentMatches.length }
+    });
   } catch (error) {
     res.status(502).json({ error: 'Job feeds could not be reached. Please try again shortly.', detail: error.message });
   }

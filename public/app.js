@@ -20,7 +20,7 @@ function formatDate(value) {
 function renderJobs(jobs) {
   list.replaceChildren();
   if (!jobs.length) {
-    list.innerHTML = '<div class="empty">No matching jobs found in the feeds for those filters. Try fewer keywords or a broader location.</div>';
+    list.innerHTML = '<div class="empty">No matching jobs found in the feeds for those filters. Try removing skills, broadening the location, or extending the date range.</div>';
     return;
   }
   list.innerHTML = jobs.map(job => `
@@ -33,6 +33,16 @@ function renderJobs(jobs) {
       <div class="job-bottom"><div class="tags">${(job.tags || []).slice(0, 4).map(tag => `<span>${escapeHtml(tag)}</span>`).join('')}</div>
       <a class="apply-link" href="${escapeHtml(job.url)}" target="_blank" rel="noopener noreferrer">View and apply ↗</a></div>
     </article>`).join('');
+}
+
+function explainNoResults(counts, sources) {
+  if (!sources.length) return 'No job feeds responded. Check your internet connection and try again.';
+  if (!counts.fetched) return 'The job feeds responded but returned no listings. Try again later.';
+  if (!counts.role) return `Loaded ${counts.fetched} listings, but none matched that role. Try a broader title or abbreviation (for example, SRE).`;
+  if (!counts.location) return `Found ${counts.role} role matches, but none listed the requested location. Try a city, “Worldwide”, or leave location blank.`;
+  if (!counts.keywords) return `Found ${counts.location} location matches, but none included those skills. Remove or simplify the keywords.`;
+  if (!counts.recent) return `Found ${counts.keywords} matches, but none were posted within the selected time range. Try a longer range.`;
+  return 'No listings matched all selected filters.';
 }
 
 form.addEventListener('submit', async event => {
@@ -51,7 +61,9 @@ form.addEventListener('submit', async event => {
     renderJobs(data.jobs);
     count.textContent = `${data.jobs.length} jobs`;
     count.hidden = false;
-    status.textContent = `Updated ${new Date(data.fetchedAt).toLocaleTimeString()}. Showing jobs posted within ${params.get('days')} days.`;
+    status.textContent = data.jobs.length
+      ? `Updated ${new Date(data.fetchedAt).toLocaleTimeString()}. Showing jobs posted within ${params.get('days')} days.`
+      : explainNoResults(data.counts, data.sources);
     if (data.errors.length) {
       errors.textContent = `Some feeds were unavailable: ${data.errors.join(' · ')}`;
       errors.hidden = false;
