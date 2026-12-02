@@ -1,15 +1,56 @@
 const form = document.querySelector('#search-form');
 const button = document.querySelector('#submit-button');
+const roleInput = document.querySelector('#role-input');
+const addRoleButton = document.querySelector('#add-role');
+const roleChips = document.querySelector('#role-chips');
 const status = document.querySelector('#status');
 const list = document.querySelector('#job-list');
 const count = document.querySelector('#count');
 const errors = document.querySelector('#feed-errors');
+const roles = [];
+const MAX_ROLES = 10;
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 }
+
+function renderRoles() {
+  roleChips.innerHTML = roles.map((role, index) => `
+    <span class="role-chip">${escapeHtml(role)}<button type="button" class="remove-role" data-index="${index}" aria-label="Remove ${escapeHtml(role)}">×</button></span>
+  `).join('');
+  roleChips.querySelectorAll('.remove-role').forEach(removeButton => {
+    removeButton.addEventListener('click', () => {
+      roles.splice(Number(removeButton.dataset.index), 1);
+      renderRoles();
+      roleInput.focus();
+    });
+  });
+  addRoleButton.disabled = roles.length >= MAX_ROLES;
+  roleInput.disabled = roles.length >= MAX_ROLES;
+}
+
+function addRole() {
+  const value = roleInput.value.trim();
+  if (!value) return;
+  if (roles.length >= MAX_ROLES) {
+    status.textContent = `You can add up to ${MAX_ROLES} job roles.`;
+    return;
+  }
+  if (!roles.some(role => role.toLowerCase() === value.toLowerCase())) roles.push(value);
+  roleInput.value = '';
+  renderRoles();
+  roleInput.focus();
+}
+
+addRoleButton.addEventListener('click', addRole);
+roleInput.addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    addRole();
+  }
+});
 
 function formatDate(value) {
   if (!value) return 'Date not provided';
@@ -38,7 +79,7 @@ function renderJobs(jobs) {
 function explainNoResults(counts, sources) {
   if (!sources.length) return 'No job feeds responded. Check your internet connection and try again.';
   if (!counts.fetched) return 'The job feeds responded but returned no listings. Try again later.';
-  if (!counts.role) return `Loaded ${counts.fetched} listings, but none matched that role. Try a broader title or abbreviation (for example, SRE).`;
+  if (!counts.role) return `Loaded ${counts.fetched} listings, but none matched the selected roles. Try broader job titles or abbreviations.`;
   if (!counts.location) return `Found ${counts.role} role matches, but none listed the requested location. Try a city, “Worldwide”, or leave location blank.`;
   if (!counts.keywords) return `Found ${counts.location} location matches, but none included those skills. Remove or simplify the keywords.`;
   if (!counts.recent) return `Found ${counts.keywords} matches, but none were posted within the selected time range. Try a longer range.`;
@@ -47,10 +88,18 @@ function explainNoResults(counts, sources) {
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
+  if (roleInput.value.trim()) addRole();
+  if (!roles.length) {
+    status.textContent = 'Type a job role and press Enter or Add role first.';
+    roleInput.focus();
+    return;
+  }
+
   const params = new URLSearchParams(new FormData(form));
+  roles.forEach(role => params.append('roles', role));
   button.disabled = true;
   button.textContent = 'Searching…';
-  status.textContent = 'Searching public job feeds…';
+  status.textContent = `Searching for ${roles.join(', ')}…`;
   list.replaceChildren();
   count.hidden = true;
   errors.hidden = true;
@@ -62,7 +111,7 @@ form.addEventListener('submit', async event => {
     count.textContent = `${data.jobs.length} jobs`;
     count.hidden = false;
     status.textContent = data.jobs.length
-      ? `Updated ${new Date(data.fetchedAt).toLocaleTimeString()}. Showing jobs posted within ${params.get('days')} days.`
+      ? `Updated ${new Date(data.fetchedAt).toLocaleTimeString()}. Showing jobs for ${roles.join(', ')} posted within ${params.get('days')} days.`
       : explainNoResults(data.counts, data.sources);
     if (data.errors.length) {
       errors.textContent = `Some feeds were unavailable: ${data.errors.join(' · ')}`;

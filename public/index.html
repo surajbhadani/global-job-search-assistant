@@ -12,15 +12,20 @@
     <header class="hero">
       <p class="eyebrow">GLOBAL JOB SEARCH</p>
       <h1>Find your next role.</h1>
-      <p class="intro">Search public job feeds by role, location, and skills. Review every listing and apply directly on the employer’s site.</p>
+      <p class="intro">Search public job feeds by one or more roles, location, and skills. Review every listing and apply directly on the employer’s site.</p>
     </header>
 
     <section class="panel" aria-labelledby="search-title">
       <h2 id="search-title">What are you looking for?</h2>
       <form id="search-form">
         <div class="fields">
-          <label>Job role <span class="required">*</span>
-            <input id="role" name="role" placeholder="e.g. Site Reliability Engineer" required maxlength="80">
+          <label class="role-field">Job roles <span class="required">*</span>
+            <div class="role-entry">
+              <input id="role-input" placeholder="Type a role and press Enter (e.g. SRE)" maxlength="80" aria-describedby="role-hint">
+              <button id="add-role" class="secondary-button" type="button">Add role</button>
+            </div>
+            <div id="role-chips" class="role-chips" aria-label="Selected job roles"></div>
+            <span id="role-hint" class="field-hint">Add up to 10 roles. Results can match any selected role.</span>
           </label>
           <label>Country or location
             <input id="location" name="location" placeholder="e.g. India, London, Worldwide" maxlength="80">
@@ -45,7 +50,7 @@
 
     <section class="results" aria-live="polite" aria-labelledby="results-title">
       <div class="results-heading">
-        <div><h2 id="results-title">Job results</h2><p id="status">Enter a role to begin searching.</p></div>
+        <div><h2 id="results-title">Job results</h2><p id="status">Add one or more roles to begin searching.</p></div>
         <span id="count" class="count" hidden></span>
       </div>
       <div id="feed-errors" class="feed-errors" hidden></div>

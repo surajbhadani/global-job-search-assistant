@@ -11,11 +11,20 @@ h1 { margin: 8px 0 10px; font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: 
 h2 { margin: 0 0 18px; font-size: 1.2rem; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 label { display: grid; gap: 7px; color: #39445a; font-size: .9rem; font-weight: 650; }
+.role-entry { display: flex; align-items: stretch; gap: 8px; }
+.role-entry input { flex: 1; min-width: 0; }
+.secondary-button { margin: 0; padding: 8px 14px; background: #edf0ff; color: #4056bd; }
+.secondary-button:hover { background: #dfe4ff; }
+.role-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.role-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 9px 6px 12px; border-radius: 20px; background: #edf0ff; color: #3448ad; font-size: .85rem; }
+.remove-role { margin: 0; padding: 0 2px; background: transparent; color: inherit; font-size: 1.1rem; line-height: 1; }
+.remove-role:hover { background: transparent; color: #c5374d; }
+.field-hint { color: #778197; font-size: .78rem; font-weight: 400; }
 .required { color: #d34b60; }
 input, select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #d5dbea; border-radius: 8px; background: #fff; color: #172033; font: inherit; }
 input:focus, select:focus { outline: 3px solid #5368df30; border-color: #5368df; }
 button { margin-top: 18px; border: 0; border-radius: 8px; padding: 12px 19px; background: #4056d6; color: white; font: inherit; font-weight: 700; cursor: pointer; }
-button:hover { background: #3045c1; } button:disabled { opacity: .65; cursor: wait; }
+button:hover { background: #3045c1; } button:disabled { opacity: .65; cursor: not-allowed; }
 .hint, footer { color: #6a7487; font-size: .82rem; line-height: 1.55; }
 .hint { margin: 14px 0 0; }
 .results { margin-top: 34px; }
@@ -37,4 +46,4 @@ button:hover { background: #3045c1; } button:disabled { opacity: .65; cursor: wa
 .empty, .feed-errors { padding: 16px; border-radius: 10px; background: #fff; color: #667187; line-height: 1.5; }
 .feed-errors { margin-bottom: 14px; background: #fff4e5; color: #815619; font-size: .88rem; }
 footer { margin-top: 30px; }
-@media (max-width: 640px) { .shell { padding-top: 32px; } .fields { grid-template-columns: 1fr; } .panel { padding: 18px; } .job-bottom { align-items: flex-start; flex-direction: column; } }
+@media (max-width: 640px) { .shell { padding-top: 32px; } .fields { grid-template-columns: 1fr; } .panel { padding: 18px; } .job-bottom { align-items: flex-start; flex-direction: column; } .role-entry { flex-direction: column; } .secondary-button { align-self: flex-start; } }

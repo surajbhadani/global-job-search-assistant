@@ -8,6 +8,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const cache = new Map();
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const MAX_RESULTS = 100;
+const MAX_ROLES = 10;
 
 app.use(express.static(path.join(root, 'public')));
 
@@ -61,24 +62,23 @@ async function getJson(url) {
   return response.json();
 }
 
-async function loadFeeds(role) {
-  const cacheKey = role.toLowerCase();
+async function loadFeeds(roles) {
+  const cacheKey = roles.map(normalizeText).sort().join('|');
   const cached = cache.get(cacheKey);
   if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.value;
 
-  const search = encodeURIComponent(role);
   const results = await Promise.allSettled([
     getJson('https://www.arbeitnow.com/api/job-board-api').then(data => ({
       source: 'Arbeitnow', jobs: (data.data || []).map(normalizeArbeitnow)
     })),
-    getJson(`https://remotive.com/api/remote-jobs?search=${search}&limit=100`).then(data => ({
+    ...roles.map(role => getJson(`https://remotive.com/api/remote-jobs?search=${encodeURIComponent(role)}&limit=100`).then(data => ({
       source: 'Remotive', jobs: (data.jobs || []).map(normalizeRemotive)
-    }))
+    })))
   ]);
 
   const feeds = results.flatMap(result => result.status === 'fulfilled' ? [result.value] : []);
   const errors = results.flatMap((result, index) => result.status === 'rejected'
-    ? [`${index === 0 ? 'Arbeitnow' : 'Remotive'}: ${result.reason?.message || 'Unavailable'}`]
+    ? [`${index === 0 ? 'Arbeitnow' : `Remotive (${roles[index - 1]})`}: ${result.reason?.message || 'Unavailable'}`]
     : []);
   const value = { feeds, errors };
   cache.set(cacheKey, { at: Date.now(), value });
@@ -99,7 +99,7 @@ function matchesRole(job, role) {
   const query = normalizeText(role);
   const title = normalizeText(job.title);
   const body = searchableText(job);
-  if (!query) return true;
+  if (!query) return false;
   if (title.includes(query)) return true;
 
   const aliases = ROLE_ALIASES[query] || [];
@@ -107,7 +107,6 @@ function matchesRole(job, role) {
 
   const words = query.split(' ').filter(word => word.length > 1);
   if (words.length && words.every(word => title.includes(word))) return true;
-  // Allow abbreviated roles (for example SRE) when the feed uses the expanded phrase.
   return aliases.some(alias => body.includes(normalizeText(alias)));
 }
 
@@ -127,20 +126,22 @@ function matchesLocation(job, location) {
 }
 
 app.get('/api/jobs', async (req, res) => {
-  const role = clean(req.query.role, 80);
+  const rawRoles = req.query.roles ?? req.query.role ?? [];
+  const roles = (Array.isArray(rawRoles) ? rawRoles : [rawRoles])
+    .map(value => clean(value, 80)).filter(Boolean).slice(0, MAX_ROLES);
   const location = clean(req.query.location, 80);
   const keywords = clean(req.query.keywords, 160)
     .split(/[;,]+/).map(normalizeText).filter(Boolean);
   const days = Math.min(90, Math.max(1, Number.parseInt(req.query.days, 10) || 14));
-  if (!role) return res.status(400).json({ error: 'Please enter a job role.' });
+  if (!roles.length) return res.status(400).json({ error: 'Add at least one job role.' });
 
   try {
-    const { feeds, errors } = await loadFeeds(role);
-    const allJobs = feeds.flatMap(feed => feed.jobs);
+    const { feeds, errors } = await loadFeeds(roles);
+    const allJobs = feeds.flatMap(feed => feed.jobs)
+      .filter((job, index, all) => all.findIndex(other => other.url === job.url) === index);
     const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
-    const roleMatches = allJobs.filter(job => job.url && matchesRole(job, role));
+    const roleMatches = allJobs.filter(job => job.url && roles.some(role => matchesRole(job, role)));
     const locationMatches = roleMatches.filter(job => matchesLocation(job, location));
-    // Treat comma/semicolon-separated skills as alternatives; requiring every skill was too restrictive.
     const keywordMatches = locationMatches.filter(job => !keywords.length || keywords.some(keyword => searchableText(job).includes(keyword)));
     const recentMatches = keywordMatches.filter(job => {
       if (!job.postedAt) return true;
@@ -149,11 +150,10 @@ app.get('/api/jobs', async (req, res) => {
     });
     const jobs = recentMatches
       .sort((a, b) => Date.parse(b.postedAt || 0) - Date.parse(a.postedAt || 0))
-      .filter((job, index, all) => all.findIndex(other => other.url === job.url) === index)
       .slice(0, MAX_RESULTS);
 
     res.json({
-      jobs, errors, sources: feeds.map(feed => feed.source), fetchedAt: new Date().toISOString(),
+      jobs, errors, sources: [...new Set(feeds.map(feed => feed.source))], fetchedAt: new Date().toISOString(),
       counts: { fetched: allJobs.length, role: roleMatches.length, location: locationMatches.length, keywords: keywordMatches.length, recent: recentMatches.length }
     });
   } catch (error) {
