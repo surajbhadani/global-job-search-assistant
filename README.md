@@ -1,6 +1,6 @@
 # Global Job Search Assistant
 
-A small human-in-the-loop job search app. Enter a role, optional country/location and skills, and a recency window to search public job feeds. Open listings on the original site and apply there after reviewing the details.
+A small human-in-the-loop job search app. Enter one or more roles, an optional country/location and skills, and a recency window to search public job feeds. Open listings on the original site and apply there after reviewing the details.
 
 ## Run locally
 
@@ -13,17 +13,26 @@ npm start
 
 Open <http://localhost:3000>. For development with automatic server restarts, run `npm run dev`.
 
-## Current sources and limitations
+## Job sources
 
-- **Arbeitnow Job Board API** — public feed; the app filters its returned listings by role, location, keywords and posting date.
-- **Remotive API** — public remote-jobs feed; the app searches it by role and filters the results locally.
+- **Arbeitnow** — public job-board feed; role, location, keyword and date filtering happens in this app.
+- **Remotive** — public remote-jobs API; searched for each role.
+- **Himalayas** — public remote-jobs API; searched for each role.
+- **Adzuna** — optional country-specific aggregator API. Register for credentials and configure `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`; the app enables it when a supported country is selected. `ADZUNA_COUNTRY` (two-letter code) can override country detection.
 
-This is not an exhaustive search of every job portal. Feed coverage, freshness, location data, and API availability vary. Listings without a posting date are retained because their freshness cannot be determined. Search results are cached for five minutes. No account credentials or resume are collected, and the app does not submit applications automatically.
+These sources do not cover every portal, and remote feeds do not represent on-site roles. Feed coverage, freshness, locations, rate limits and availability vary. Listings without a posting date are retained because their freshness cannot be determined. Results are cached for five minutes. Respect provider terms and attribution requirements; this app does not scrape job portals.
+
+## Application queue
+
+Select listings to build an application queue, choose a resume file, open application pages one at a time, and download a CSV checklist. The resume stays in your browser and is not uploaded. Attach it on each employer’s application page, review the application, and submit it yourself. Portals have different forms and controls; this app cannot safely or reliably bulk-submit applications or attach a resume across unrelated sites.
 
 ## Configuration
 
-Set `PORT` to change the local server port. No API keys are required for the currently configured sources.
+Set `PORT` to change the server port. Optional Adzuna credentials must be configured as environment variables on the machine running the app; do not commit secrets. Example:
 
-## Next steps
+```bash
+export ADZUNA_APP_ID="your-app-id"
+export ADZUNA_APP_KEY="your-app-key"
+npm start
+```
 
-Additional compliant public APIs/feeds can be added as provider adapters in `server.mjs`. Respect each provider’s terms, rate limits, and attribution requirements; do not scrape sites or automate submissions where prohibited.

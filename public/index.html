@@ -45,7 +45,7 @@
         </div>
         <button id="submit-button" type="submit">Search jobs</button>
       </form>
-      <p class="hint">Currently searches Arbeitnow and Remotive. Results and coverage depend on what each public feed provides.</p>
+      <p class="hint">Feeds: Arbeitnow, Remotive (remote), Himalayas (remote), and optional Adzuna. Coverage varies by provider. Add Adzuna API credentials to enable its country-specific listings.</p>
     </section>
 
     <section class="results" aria-live="polite" aria-labelledby="results-title">
@@ -54,6 +54,18 @@
         <span id="count" class="count" hidden></span>
       </div>
       <div id="feed-errors" class="feed-errors" hidden></div>
+      <section id="bulk-panel" class="bulk-panel" aria-labelledby="bulk-title" hidden>
+        <div class="bulk-copy"><h3 id="bulk-title">Prepare applications</h3><p>Select jobs, choose your resume, then open application pages one at a time. Review and submit each application yourself; your resume stays in this browser.</p></div>
+        <label class="resume-label">Resume file
+          <input id="resume-file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+        </label>
+        <div class="bulk-actions">
+          <span id="selection-count">0 jobs selected</span>
+          <button id="open-next" type="button" disabled>Open next application</button>
+          <button id="download-checklist" class="secondary-button" type="button" disabled>Download checklist</button>
+        </div>
+        <p id="resume-status" class="field-hint">A resume file is not uploaded or attached automatically. Attach it on each employer’s application page.</p>
+      </section>
       <div id="job-list" class="job-list"></div>
     </section>
     <footer>Job data is provided by third-party feeds and may be incomplete or out of date. Always verify the posting on the employer’s application page.</footer>

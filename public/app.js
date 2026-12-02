@@ -7,8 +7,16 @@ const status = document.querySelector('#status');
 const list = document.querySelector('#job-list');
 const count = document.querySelector('#count');
 const errors = document.querySelector('#feed-errors');
+const bulkPanel = document.querySelector('#bulk-panel');
+const selectionCount = document.querySelector('#selection-count');
+const openNextButton = document.querySelector('#open-next');
+const downloadChecklistButton = document.querySelector('#download-checklist');
+const resumeFile = document.querySelector('#resume-file');
+const resumeStatus = document.querySelector('#resume-status');
 const roles = [];
+const selectedJobs = new Map();
 const MAX_ROLES = 10;
+let applicationQueue = [];
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -58,15 +66,24 @@ function formatDate(value) {
   return Number.isNaN(date.getTime()) ? 'Date not provided' : `Posted ${date.toLocaleDateString()}`;
 }
 
+function updateSelectionUi() {
+  const selected = [...selectedJobs.values()];
+  selectionCount.textContent = `${selected.length} job${selected.length === 1 ? '' : 's'} selected`;
+  openNextButton.disabled = selected.length === 0;
+  downloadChecklistButton.disabled = selected.length === 0;
+  applicationQueue = selected.map(job => job.url);
+}
+
 function renderJobs(jobs) {
   list.replaceChildren();
   if (!jobs.length) {
     list.innerHTML = '<div class="empty">No matching jobs found in the feeds for those filters. Try removing skills, broadening the location, or extending the date range.</div>';
+    updateSelectionUi();
     return;
   }
   list.innerHTML = jobs.map(job => `
     <article class="job-card">
-      <div class="job-top"><span class="source">${escapeHtml(job.source)}</span><span class="posted">${escapeHtml(formatDate(job.postedAt))}</span></div>
+      <div class="job-top"><label class="job-select"><input type="checkbox" class="job-checkbox" data-job-id="${escapeHtml(job.id)}" ${selectedJobs.has(job.id) ? 'checked' : ''}> Select for application queue</label><span class="source">${escapeHtml(job.source)}</span><span class="posted">${escapeHtml(formatDate(job.postedAt))}</span></div>
       <h3>${escapeHtml(job.title)}</h3>
       <p class="company">${escapeHtml(job.company)}</p>
       <p class="location">${escapeHtml(job.location)}${job.remote ? ' · Remote' : ''}</p>
@@ -74,6 +91,16 @@ function renderJobs(jobs) {
       <div class="job-bottom"><div class="tags">${(job.tags || []).slice(0, 4).map(tag => `<span>${escapeHtml(tag)}</span>`).join('')}</div>
       <a class="apply-link" href="${escapeHtml(job.url)}" target="_blank" rel="noopener noreferrer">View and apply ↗</a></div>
     </article>`).join('');
+  bulkPanel.hidden = false;
+  list.querySelectorAll('.job-checkbox').forEach(checkbox => {
+    checkbox.addEventListener('change', () => {
+      const job = jobs.find(item => item.id === checkbox.dataset.jobId);
+      if (checkbox.checked && job) selectedJobs.set(job.id, job);
+      else selectedJobs.delete(checkbox.dataset.jobId);
+      updateSelectionUi();
+    });
+  });
+  updateSelectionUi();
 }
 
 function explainNoResults(counts, sources) {
@@ -85,6 +112,34 @@ function explainNoResults(counts, sources) {
   if (!counts.recent) return `Found ${counts.keywords} matches, but none were posted within the selected time range. Try a longer range.`;
   return 'No listings matched all selected filters.';
 }
+
+openNextButton.addEventListener('click', () => {
+  const nextUrl = applicationQueue.shift();
+  if (!nextUrl) return;
+  window.open(nextUrl, '_blank', 'noopener,noreferrer');
+  openNextButton.textContent = applicationQueue.length ? `Open next (${applicationQueue.length} left)` : 'All selected pages opened';
+  openNextButton.disabled = applicationQueue.length === 0;
+});
+
+ downloadChecklistButton.addEventListener('click', () => {
+  const rows = [['Role', 'Company', 'Location', 'Posted', 'Source', 'Application URL', 'Resume filename', 'Status']];
+  for (const job of selectedJobs.values()) {
+    rows.push([job.title, job.company, job.location, job.postedAt || '', job.source, job.url, resumeFile.files[0]?.name || '', 'Review and submit manually']);
+  }
+  const csv = rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  link.download = 'job-application-checklist.csv';
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+
+resumeFile.addEventListener('change', () => {
+  const file = resumeFile.files[0];
+  resumeStatus.textContent = file
+    ? `Selected locally: ${file.name}. It has not been uploaded; attach it on each employer’s page.`
+    : 'A resume file is not uploaded or attached automatically. Attach it on each employer’s application page.';
+});
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
