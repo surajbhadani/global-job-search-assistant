@@ -14,73 +14,74 @@
     <header class="hero">
       <p class="eyebrow">GLOBAL JOB SEARCH</p>
       <h1>Find your next role.</h1>
-      <p class="intro">Search public job feeds by one or more roles, location, and skills. Review every listing and apply directly on the employer’s site.</p>
+      <p class="intro">Find relevant openings from public job feeds. Review every listing and apply directly on the employer’s site.</p>
     </header>
 
     <section class="panel" aria-labelledby="search-title">
-      <h2 id="search-title">What are you looking for?</h2>
-      <section class="resume-search" aria-labelledby="resume-search-title">
-        <div><h3 id="resume-search-title">Find roles from your resume</h3><p>We’ll analyze the file in your browser and suggest job titles and skills. The resume is not sent to the server.</p></div>
-        <div class="resume-search-controls">
+      <h2 id="search-title">How would you like to search?</h2>
+      <form id="search-form">
+        <fieldset class="mode-picker">
+          <legend>Choose a search method</legend>
+          <label class="mode-option"><input type="radio" name="search-mode" value="resume" checked> Search with my resume</label>
+          <label class="mode-option"><input type="radio" name="search-mode" value="manual"> Search manually</label>
+        </fieldset>
+
+        <section id="resume-mode" class="mode-panel" aria-labelledby="resume-title">
+          <h3 id="resume-title">Find jobs that match your experience</h3>
+          <p>Upload a resume and we’ll detect likely job titles and skills, then search the feeds for matching openings. You can review the detected terms after results load. The file is processed in your browser and is not uploaded.</p>
           <label for="resume-search-file">Resume (PDF, DOCX, or TXT)
             <input id="resume-search-file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
           </label>
-          <button id="analyze-resume" class="secondary-button" type="button">Analyze resume</button>
-        </div>
-        <p id="resume-search-status" class="field-hint" role="status">Your file stays on this device. Review suggested roles and skills before searching.</p>
-      </section>
-      <form id="search-form">
-        <div class="fields">
-          <label class="role-field">Job roles <span class="required">*</span>
-            <div class="role-entry">
-              <input id="role-input" placeholder="Type a role and press Enter (e.g. SRE)" maxlength="80" aria-describedby="role-hint">
-              <button id="add-role" class="secondary-button" type="button">Add role</button>
-            </div>
-            <div id="role-chips" class="role-chips" aria-label="Selected job roles"></div>
-            <span id="role-hint" class="field-hint">Add up to 10 roles. Results can match any selected role.</span>
-          </label>
+          <p id="resume-search-status" class="field-hint" role="status">Choose a resume, then select Search jobs.</p>
+        </section>
+
+        <section id="manual-mode" class="mode-panel" aria-labelledby="manual-title" hidden>
+          <h3 id="manual-title">Set your search terms</h3>
+          <div class="fields">
+            <label class="role-field">Job roles <span class="required">*</span>
+              <div class="role-entry">
+                <input id="role-input" placeholder="Type a role and press Enter (e.g. SRE)" maxlength="80" aria-describedby="role-hint">
+                <button id="add-role" class="secondary-button" type="button">Add role</button>
+              </div>
+              <div id="role-chips" class="role-chips" aria-label="Selected job roles"></div>
+              <span id="role-hint" class="field-hint">Add up to 10 roles. Results can match any selected role.</span>
+            </label>
+            <label>Keywords or skills
+              <input id="keywords" name="keywords" placeholder="e.g. Kubernetes, AWS, Python" maxlength="160">
+            </label>
+          </div>
+        </section>
+
+        <div class="fields shared-fields">
           <label>Country or location
             <input id="location" name="location" placeholder="e.g. India, London, Worldwide" maxlength="80">
           </label>
-          <label>Keywords or skills
-            <input id="keywords" name="keywords" placeholder="e.g. Kubernetes, AWS, Python" maxlength="160">
-          </label>
           <label>Posted within
             <select id="days" name="days">
-              <option value="1">24 hours</option>
-              <option value="7">7 days</option>
-              <option value="14" selected>14 days</option>
-              <option value="30">30 days</option>
-              <option value="90">90 days</option>
+              <option value="1">24 hours</option><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option><option value="90">90 days</option>
             </select>
           </label>
         </div>
-        <button id="submit-button" type="submit">Search jobs</button>
+        <button id="submit-button" type="submit">Search jobs from resume</button>
       </form>
       <p class="hint">Feeds: Arbeitnow, Remotive (remote), Himalayas (remote), and optional Adzuna. Coverage varies by provider. Add Adzuna API credentials to enable its country-specific listings.</p>
     </section>
 
     <section class="results" aria-live="polite" aria-labelledby="results-title">
-      <div class="results-heading">
-        <div><h2 id="results-title">Job results</h2><p id="status">Add one or more roles to begin searching.</p></div>
-        <span id="count" class="count" hidden></span>
-      </div>
+      <div class="results-heading"><div><h2 id="results-title">Job results</h2><p id="status">Choose a search method to begin.</p></div><span id="count" class="count" hidden></span></div>
       <div id="feed-errors" class="feed-errors" hidden></div>
+      <div id="detected-terms" class="detected-terms" hidden></div>
       <section id="bulk-panel" class="bulk-panel" aria-labelledby="bulk-title" hidden>
         <div class="bulk-copy"><h3 id="bulk-title">Prepare applications</h3><p>Select jobs, choose your resume, then open application pages one at a time. Review and submit each application yourself; your resume stays in this browser.</p></div>
-        <label class="resume-label">Resume file
+        <label class="resume-label">Resume file for applications
           <input id="resume-file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
         </label>
-        <div class="bulk-actions">
-          <span id="selection-count">0 jobs selected</span>
-          <button id="open-next" type="button" disabled>Open next application</button>
-          <button id="download-checklist" class="secondary-button" type="button" disabled>Download checklist</button>
-        </div>
+        <div class="bulk-actions"><span id="selection-count">0 jobs selected</span><button id="open-next" type="button" disabled>Open next application</button><button id="download-checklist" class="secondary-button" type="button" disabled>Download checklist</button></div>
         <p id="resume-status" class="field-hint">A resume file is not uploaded or attached automatically. Attach it on each employer’s application page.</p>
       </section>
       <div id="job-list" class="job-list"></div>
     </section>
-    <footer>Job data is provided by third-party feeds and may be incomplete or out of date. Always verify the posting on the employer’s application page.</footer>
+    <footer>Job data is provided by third-party feeds and may be incomplete or out of date. Always verify listings and use official employer contact details.</footer>
   </main>
   <script src="/app.js" defer></script>
 </body>
