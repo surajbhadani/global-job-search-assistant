@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#101827">
   <title>Global Job Search</title>
   <link rel="stylesheet" href="/styles.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://unpkg.com/mammoth@1.9.0/mammoth.browser.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body>
   <main class="shell">
@@ -17,6 +19,16 @@
 
     <section class="panel" aria-labelledby="search-title">
       <h2 id="search-title">What are you looking for?</h2>
+      <section class="resume-search" aria-labelledby="resume-search-title">
+        <div><h3 id="resume-search-title">Find roles from your resume</h3><p>We’ll analyze the file in your browser and suggest job titles and skills. The resume is not sent to the server.</p></div>
+        <div class="resume-search-controls">
+          <label for="resume-search-file">Resume (PDF, DOCX, or TXT)
+            <input id="resume-search-file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+          </label>
+          <button id="analyze-resume" class="secondary-button" type="button">Analyze resume</button>
+        </div>
+        <p id="resume-search-status" class="field-hint" role="status">Your file stays on this device. Review suggested roles and skills before searching.</p>
+      </section>
       <form id="search-form">
         <div class="fields">
           <label class="role-field">Job roles <span class="required">*</span>

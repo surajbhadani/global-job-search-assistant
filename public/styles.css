@@ -11,6 +11,13 @@ h1 { margin: 8px 0 10px; font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: 
 h2 { margin: 0 0 18px; font-size: 1.2rem; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 label { display: grid; gap: 7px; color: #39445a; font-size: .9rem; font-weight: 650; }
+.resume-search { margin-bottom: 22px; padding: 18px; border: 1px solid #e2e7f2; border-radius: 10px; background: #f9faff; }
+.resume-search h3 { margin: 0 0 5px; font-size: 1rem; }
+.resume-search p { margin: 0 0 12px; color: #667187; font-size: .86rem; line-height: 1.5; }
+.resume-search-controls { display: flex; align-items: end; gap: 12px; }
+.resume-search-controls label { flex: 1; min-width: 0; }
+.resume-search-controls button { flex: 0 0 auto; }
+#resume-search-status { display: block; margin-top: 10px; }
 .role-entry { display: flex; align-items: stretch; gap: 8px; }
 .role-entry input { flex: 1; min-width: 0; }
 .secondary-button { margin: 0; padding: 8px 14px; background: #edf0ff; color: #4056bd; }
@@ -56,4 +63,4 @@ button:hover { background: #3045c1; } button:disabled { opacity: .65; cursor: no
 .empty, .feed-errors { padding: 16px; border-radius: 10px; background: #fff; color: #667187; line-height: 1.5; }
 .feed-errors { margin-bottom: 14px; background: #fff4e5; color: #815619; font-size: .88rem; }
 footer { margin-top: 30px; }
-@media (max-width: 640px) { .shell { padding-top: 32px; } .fields { grid-template-columns: 1fr; } .panel { padding: 18px; } .job-bottom { align-items: flex-start; flex-direction: column; } .role-entry { flex-direction: column; } .secondary-button { align-self: flex-start; } .job-top { align-items: flex-start; flex-wrap: wrap; } }
+@media (max-width: 640px) { .shell { padding-top: 32px; } .fields { grid-template-columns: 1fr; } .panel { padding: 18px; } .job-bottom { align-items: flex-start; flex-direction: column; } .role-entry, .resume-search-controls { flex-direction: column; align-items: stretch; } .secondary-button { align-self: flex-start; } .job-top { align-items: flex-start; flex-wrap: wrap; } }

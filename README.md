@@ -13,6 +13,10 @@ npm start
 
 Open <http://localhost:3000>. For development with automatic server restarts, run `npm run dev`.
 
+## Resume-based suggestions
+
+Choose a PDF, DOCX, or TXT resume and select **Analyze resume**. Text extraction runs in your browser, then local keyword matching suggests job titles and skills to populate the existing search fields. Review and edit the suggestions, add a location if desired, and search. This is heuristic matching—not an AI assessment—and may miss relevant titles or skills. Scanned PDFs without selectable text need OCR before analysis. The file contents are not uploaded to the app server; PDF.js and Mammoth are loaded from their public CDNs to read supported formats.
+
 ## Job sources
 
 - **Arbeitnow** — public job-board feed; role, location, keyword and date filtering happens in this app.
@@ -28,11 +32,10 @@ Select listings to build an application queue, choose a resume file, open applic
 
 ## Configuration
 
-Set `PORT` to change the server port. Optional Adzuna credentials must be configured as environment variables on the machine running the app; do not commit secrets. Example:
+Set `PORT` to change the local server port. Optional Adzuna credentials must be configured as environment variables on the machine running the app; do not commit secrets. Example:
 
 ```bash
 export ADZUNA_APP_ID="your-app-id"
 export ADZUNA_APP_KEY="your-app-key"
 npm start
 ```
-

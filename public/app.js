@@ -13,16 +13,131 @@ const openNextButton = document.querySelector('#open-next');
 const downloadChecklistButton = document.querySelector('#download-checklist');
 const resumeFile = document.querySelector('#resume-file');
 const resumeStatus = document.querySelector('#resume-status');
+const resumeSearchFile = document.querySelector('#resume-search-file');
+const analyzeResumeButton = document.querySelector('#analyze-resume');
+const resumeSearchStatus = document.querySelector('#resume-search-status');
 const roles = [];
 const selectedJobs = new Map();
 const MAX_ROLES = 10;
+const MAX_RESUME_BYTES = 10 * 1024 * 1024;
 let applicationQueue = [];
+
+const ROLE_SUGGESTIONS = [
+  ['site reliability engineer', ['site reliability engineer', 'sre']],
+  ['devops engineer', ['devops', 'dev ops']],
+  ['platform engineer', ['platform engineering', 'internal developer platform']],
+  ['cloud engineer', ['cloud engineer', 'aws', 'azure', 'gcp']],
+  ['software engineer', ['software engineer', 'software developer', 'software development']],
+  ['backend engineer', ['backend', 'back end', 'api development']],
+  ['frontend engineer', ['frontend', 'front end', 'react', 'angular', 'vue']],
+  ['data engineer', ['data engineer', 'data pipeline', 'spark', 'etl']],
+  ['data scientist', ['data scientist', 'machine learning', 'data science']],
+  ['security engineer', ['cybersecurity', 'information security', 'security engineer', 'soc analyst']],
+  ['QA engineer', ['quality assurance', 'test automation', 'qa engineer', 'selenium']],
+  ['product manager', ['product manager', 'product management']],
+  ['project manager', ['project manager', 'project management', 'pmp']],
+  ['business analyst', ['business analyst', 'business analysis']],
+  ['UX designer', ['ux designer', 'user experience', 'product designer']],
+  ['technical support engineer', ['technical support', 'customer support', 'troubleshooting']],
+  ['systems administrator', ['system administrator', 'systems administrator', 'linux administrator']],
+  ['network engineer', ['network engineer', 'networking', 'cisco']],
+  ['database administrator', ['database administrator', 'dba', 'database management']],
+  ['machine learning engineer', ['machine learning engineer', 'ml engineer', 'deep learning']],
+  ['engineering manager', ['engineering manager', 'managed engineering team']],
+  ['business development manager', ['business development', 'account executive', 'sales pipeline']],
+  ['HR manager', ['human resources', 'talent acquisition', 'recruiting']],
+  ['marketing manager', ['digital marketing', 'marketing manager', 'seo', 'campaign management']]
+];
+
+const SKILL_SUGGESTIONS = [
+  'Kubernetes', 'Docker', 'AWS', 'Microsoft Azure', 'Google Cloud', 'Terraform', 'Ansible', 'Linux',
+  'Python', 'Java', 'JavaScript', 'TypeScript', 'Go', 'C++', 'C#', 'Ruby', 'PHP', 'SQL', 'PostgreSQL',
+  'MySQL', 'MongoDB', 'Redis', 'Kafka', 'Spark', 'Databricks', 'Snowflake', 'Airflow', 'dbt', 'ETL',
+  'Machine Learning', 'Deep Learning', 'TensorFlow', 'PyTorch', 'Pandas', 'React', 'Angular', 'Vue',
+  'Node.js', 'Django', 'Spring', 'REST API', 'GraphQL', 'Git', 'CI/CD', 'Jenkins', 'GitHub Actions',
+  'Prometheus', 'Grafana', 'Datadog', 'OpenTelemetry', 'incident management', 'SLO', 'observability',
+  'Cybersecurity', 'SIEM', 'SOC', ' penetration testing', 'Selenium', 'Cypress', 'Playwright', 'Jira',
+  'Agile', 'Scrum', 'Product management', 'Figma', 'UX research', 'Power BI', 'Tableau', 'Excel',
+  'Salesforce', 'SEO', 'Google Analytics', 'recruiting', 'payroll', 'PMP', 'communication', 'leadership'
+];
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 }
+
+function normalizeText(value) {
+  return String(value ?? '').toLowerCase().replace(/[^a-z0-9+#.]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+async function extractResumeText(file) {
+  const lowerName = file.name.toLowerCase();
+  if (file.size > MAX_RESUME_BYTES) throw new Error('Please choose a resume smaller than 10 MB.');
+  if (lowerName.endsWith('.txt') || file.type === 'text/plain') return file.text();
+  if (lowerName.endsWith('.pdf') || file.type === 'application/pdf') {
+    if (!window.pdfjsLib) throw new Error('PDF reader could not load. Check your internet connection and try again.');
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const pdf = await window.pdfjsLib.getDocument({ data: bytes }).promise;
+    const pages = [];
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+      const page = await pdf.getPage(pageNumber);
+      const content = await page.getTextContent();
+      pages.push(content.items.map(item => item.str).join(' '));
+    }
+    return pages.join('\n');
+  }
+  if (lowerName.endsWith('.docx') || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+    if (!window.mammoth) throw new Error('DOCX reader could not load. Check your internet connection and try again.');
+    const result = await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+    return result.value;
+  }
+  throw new Error('Use a PDF, DOCX, or plain-text (.txt) resume. Legacy .doc files are not supported.');
+}
+
+function analyzeResume(text) {
+  const normalized = normalizeText(text);
+  const detectedRoles = ROLE_SUGGESTIONS
+    .filter(([, terms]) => terms.some(term => normalized.includes(normalizeText(term))))
+    .map(([role]) => role);
+  const detectedSkills = SKILL_SUGGESTIONS
+    .filter(skill => normalized.includes(normalizeText(skill)))
+    .slice(0, 10);
+  return { detectedRoles, detectedSkills };
+}
+
+analyzeResumeButton.addEventListener('click', async () => {
+  const file = resumeSearchFile.files[0];
+  if (!file) {
+    resumeSearchStatus.textContent = 'Choose a PDF, DOCX, or TXT resume first.';
+    return;
+  }
+  analyzeResumeButton.disabled = true;
+  analyzeResumeButton.textContent = 'Analyzing…';
+  resumeSearchStatus.textContent = 'Reading resume locally in your browser…';
+  try {
+    const text = await extractResumeText(file);
+    if (!text.trim()) throw new Error('No readable text found. If this is a scanned PDF, use an OCR-readable or text-based version.');
+    const { detectedRoles, detectedSkills } = analyzeResume(text);
+    detectedRoles.forEach(role => {
+      if (roles.length < MAX_ROLES && !roles.some(existing => existing.toLowerCase() === role.toLowerCase())) roles.push(role);
+    });
+    renderRoles();
+    if (detectedSkills.length) {
+      const existing = document.querySelector('#keywords').value.split(/[;,]+/).map(value => value.trim()).filter(Boolean);
+      document.querySelector('#keywords').value = [...new Set([...existing, ...detectedSkills])].slice(0, 10).join(', ');
+    }
+    const roleSummary = detectedRoles.length ? detectedRoles.join(', ') : 'no clear job titles';
+    const skillSummary = detectedSkills.length ? detectedSkills.join(', ') : 'no listed skills';
+    resumeSearchStatus.textContent = `Suggested roles: ${roleSummary}. Suggested skills: ${skillSummary}. Review/edit them, set a location, then search. Text extraction is heuristic; suggestions may miss context.`;
+  } catch (error) {
+    resumeSearchStatus.textContent = error.message;
+  } finally {
+    analyzeResumeButton.disabled = false;
+    analyzeResumeButton.textContent = 'Analyze resume';
+  }
+});
 
 function renderRoles() {
   roleChips.innerHTML = roles.map((role, index) => `
@@ -121,7 +236,7 @@ openNextButton.addEventListener('click', () => {
   openNextButton.disabled = applicationQueue.length === 0;
 });
 
- downloadChecklistButton.addEventListener('click', () => {
+downloadChecklistButton.addEventListener('click', () => {
   const rows = [['Role', 'Company', 'Location', 'Posted', 'Source', 'Application URL', 'Resume filename', 'Status']];
   for (const job of selectedJobs.values()) {
     rows.push([job.title, job.company, job.location, job.postedAt || '', job.source, job.url, resumeFile.files[0]?.name || '', 'Review and submit manually']);
@@ -145,7 +260,7 @@ form.addEventListener('submit', async event => {
   event.preventDefault();
   if (roleInput.value.trim()) addRole();
   if (!roles.length) {
-    status.textContent = 'Type a job role and press Enter or Add role first.';
+    status.textContent = 'Type a job role or analyze a resume to get role suggestions first.';
     roleInput.focus();
     return;
   }
