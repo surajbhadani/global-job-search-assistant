@@ -1,0 +1,17 @@
+{
+  "name": "global-job-search-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Search public job feeds by role, location, and keywords.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

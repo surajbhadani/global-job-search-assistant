@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">Global Job Search Assistant conceptual interface preview</title>
+  <desc id="desc">Illustration of the app's resume or manual search choices, configurable company boards, job filters, and example result cards. This is not live job data.</desc>
+  <rect width="1200" height="900" fill="#f4f6fb"/>
+  <rect x="0" y="0" width="1200" height="8" fill="#5368df"/>
+  <text x="72" y="62" font-family="Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="3" fill="#5368df">GLOBAL JOB SEARCH</text>
+  <text x="72" y="132" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#172033">Find your next role.</text>
+  <text x="72" y="171" font-family="Arial,sans-serif" font-size="19" fill="#566176">Search public feeds and official company boards. Review every listing yourself.</text>
+  <rect x="72" y="208" width="1056" height="260" rx="18" fill="#fff" stroke="#e1e6f0"/>
+  <text x="100" y="250" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#172033">Choose how to search</text>
+  <rect x="100" y="272" width="475" height="72" rx="12" fill="#f0f2ff" stroke="#5368df" stroke-width="2"/>
+  <circle cx="128" cy="308" r="9" fill="#4056d6"/><circle cx="128" cy="308" r="4" fill="#fff"/>
+  <text x="151" y="304" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172033">Search with my resume</text>
+  <text x="151" y="326" font-family="Arial,sans-serif" font-size="13" fill="#667187">Processed in browser; never uploaded</text>
+  <rect x="595" y="272" width="505" height="72" rx="12" fill="#fff" stroke="#d5dbea"/>
+  <circle cx="624" cy="308" r="9" fill="#fff" stroke="#8a94a8" stroke-width="2"/>
+  <text x="648" y="314" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#172033">Search manually</text>
+  <text x="100" y="380" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#39445a">Resume file</text>
+  <rect x="100" y="392" width="530" height="48" rx="8" fill="#fff" stroke="#d5dbea"/>
+  <text x="116" y="422" font-family="Arial,sans-serif" font-size="15" fill="#667187">Choose PDF, DOCX, or TXT</text>
+  <rect x="650" y="392" width="180" height="48" rx="8" fill="#4056d6"/>
+  <text x="675" y="422" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#fff">Search jobs</text>
+  <text x="72" y="518" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#172033">Example results (illustrative)</text>
+  <text x="72" y="548" font-family="Arial,sans-serif" font-size="14" fill="#718096">Not real openings — job availability depends on live providers and configured company boards.</text>
+  <rect x="72" y="572" width="1056" height="126" rx="14" fill="#fff" stroke="#e1e6f0"/>
+  <rect x="98" y="594" width="112" height="25" rx="12" fill="#edf0ff"/>
+  <text x="112" y="611" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#4056bd">Greenhouse</text>
+  <text x="98" y="650" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#172033">Site Reliability Engineer</text>
+  <text x="98" y="675" font-family="Arial,sans-serif" font-size="14" fill="#59657a">Example Company · Example location · Posted date varies</text>
+  <rect x="850" y="630" width="240" height="38" rx="8" fill="#f0f2ff"/>
+  <text x="872" y="654" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#4056bd">Skill overlap: illustrative</text>
+  <rect x="72" y="714" width="1056" height="126" rx="14" fill="#fff" stroke="#e1e6f0"/>
+  <rect x="98" y="736" width="96" height="25" rx="12" fill="#edf0ff"/>
+  <text x="112" y="753" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#4056bd">USAJOBS</text>
+  <text x="98" y="792" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#172033">Example Cloud Platform Role</text>
+  <text x="98" y="817" font-family="Arial,sans-serif" font-size="14" fill="#59657a">Example Agency · USA · Requires configured USAJOBS credentials</text>
+  <text x="72" y="874" font-family="Arial,sans-serif" font-size="12" fill="#7b8495">CONCEPT ART ONLY · No live listings shown · Verify every opportunity at the employer</text>
+</svg>
